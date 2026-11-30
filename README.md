@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/kanoisele/flowtest-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/kanoisele/flowtest-framework/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-67%20passed-brightgreen)](#框架自测)
+[![Tests](https://img.shields.io/badge/tests-73%20passed-brightgreen)](#框架自测)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **设计参考**：HttpRunner 的数据驱动思路、pytest 的 fixture/参数化理念、REST Assured 的断言 DSL 表达力。代码实现为从零编写，未复制任何现有项目源码；详见[设计参考与致谢](#设计参考与致谢)。
@@ -35,10 +35,10 @@
 | **DAG 用例编排** | 用例依赖与执行顺序 | Kahn 拓扑排序 O(V+E)、DFS 找出具体环路径、同层并行 / 跨层串行 |
 | **静态 DSL 校验** | 用例写错要跑完才发现 | 加载期检查算子、JSONPath、Schema 文件、变量数据流（引用了没人产出的变量直接报错） |
 | **命名空间变量池** | 变量来源说不清 | `${login.token}` 只能来自 login 用例；整串 token 保持原始类型，避免 `"3"` vs `3` |
-| **21 种断言算子（含 Schema 契约）+ 软断言** | 断言能力弱、报错信息差 | 算子注册表（装饰器注册）、MISSING 哨兵区分「路径不存在」与 JSON null |
+| **22 种断言算子（含 Schema 契约）+ 软断言** | 断言能力弱、报错信息差 | 算子注册表（装饰器注册）、MISSING 哨兵区分「路径不存在」与 JSON null |
 | **可解释的重试** | 重试把真 bug 掩盖了 | 仅网络异常 / 5xx 重试，断言失败绝不重试；每次尝试重新渲染 `${{uuid()}}` |
 | **线程隔离的 HTTP 客户端** | 并发下 Session 串数据 | `threading.local()` 每线程独立 Session（requests.Session 非线程安全） |
-| **框架自测 + CI 矩阵** | 「测测试框架的代码谁来测」 | 67 个单测 + 集成测试，4 个 Python 版本，覆盖率 + HTML 报告 artifact |
+| **框架自测 + CI 矩阵** | 「测测试框架的代码谁来测」 | 73 个单测 + 集成测试，4 个 Python 版本，覆盖率 + HTML 报告 artifact |
 | **单文件离线报告** | 报告分享难 | 内嵌 CSS/JS、失败用例自动展开、请求头自动脱敏、重试轨迹 |
 
 ---
@@ -52,7 +52,7 @@ flowchart LR
     C --> D["Runner<br/>调度 · 重试 · Skip 传播"]
     D --> E["HttpClient<br/>thread-local Session"]
     E --> F["被测服务<br/>(内置 Demo / 真实环境)"]
-    F --> G["Assertor<br/>20 算子 / 软断言 / Schema"]
+    F --> G["Assertor<br/>22 算子 / 软断言 / Schema"]
     G --> H["Context<br/>变量池 / 模板渲染"]
     H -.->|"${case.var} 注入下一次请求"| D
     D --> I["Reporter<br/>单文件 HTML"]
@@ -96,7 +96,7 @@ flowtest ops                                # 列出全部断言算子
 flowtest run testcases --base-url https://api.example.com -p 4 --soft
 flowtest run testcases --var admin_user=test01 --var expected_total=3
 flowtest init my-project                    # 生成一个最小用例工程
-make test                                   # 框架自测（67 个用例 + 覆盖率）
+make test                                   # 框架自测（73 个用例 + 覆盖率）
 docker build -t flowtest . && docker run --rm flowtest
 ```
 
@@ -161,6 +161,8 @@ cases:
 
 ## 报告
 
+![FlowTest 报告预览](docs/report-preview.png)
+
 `report.html` 是**单文件离线报告**：内嵌 CSS/JS，无外部资源，可直接作为 CI artifact 分享。
 
 - 概览卡片：总数 / 通过 / 失败 / 跳过 / 通过率
@@ -181,7 +183,7 @@ flowtest-framework/
 │   │   ├── resolver.py      # DAG 分层 / 环检测 / Skip 传播依据
 │   │   ├── context.py       # 变量池 + ${} 模板渲染 + 内置函数
 │   │   ├── extractor.py     # JSONPath 取值（MISSING 哨兵）
-│   │   ├── assertor.py      # 21 种断言算子 / 软断言 / Schema
+│   │   ├── assertor.py      # 22 种断言算子 / 软断言 / Schema
 │   │   ├── client.py        # thread-local HTTP 客户端
 │   │   ├── hooks.py         # 命名式 hook 注册表
 │   │   └── runner.py        # 执行引擎（分层并发 / 重试 / 汇总）
@@ -192,7 +194,7 @@ flowtest-framework/
 │   └── cli.py               # run / demo / validate / ops / init
 ├── testcases/               # 17 个示例用例（4 个文件，跨文件组成一张 DAG）
 ├── schemas/                 # JSON Schema 契约定义
-├── tests/                   # 框架自身的 67 个单测与集成测试
+├── tests/                   # 框架自身的 73 个单测与集成测试
 ├── docs/                    # 架构设计 / 面试题库 / 简历写法
 └── .github/workflows/ci.yml # 4 个 Python 版本的 CI 矩阵
 ```
@@ -205,10 +207,10 @@ flowtest-framework/
 
 ```bash
 make test
-# 67 passed
+# 73 passed
 ```
 
-覆盖：DAG 拓扑与环检测、变量渲染与类型保持、21 种断言算子（含 Schema 校验）、软断言、加载期静态校验、skip 传播、重试策略、fail-fast、脱敏报告，以及**对着真实 HTTP 服务跑完整 17 个用例**的集成测试。
+覆盖：DAG 拓扑与环检测、变量渲染与类型保持、22 种断言算子（含 Schema 校验）、软断言、加载期静态校验、skip 传播、重试策略、fail-fast、脱敏报告，以及**对着真实 HTTP 服务跑完整 17 个用例**的集成测试。
 
 CI 每次 push 会跑：`ruff` → `pytest --cov` → `flowtest validate` → `flowtest demo` → 上传 HTML 报告 artifact。
 
