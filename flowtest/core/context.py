@@ -1,6 +1,6 @@
 """Runtime variable pool and ${...} template rendering.
 
-Design notes (these are the parts worth explaining in an interview):
+Design notes:
 
 * Variable keys are namespaced as ``<case_id>.<extract_name>``. That makes the
   data flow explicit: ``${login.token}`` can only come from the ``login`` case.
