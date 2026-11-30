@@ -34,6 +34,7 @@ _OP_DOCS = {
     "in": "属于集合", "not_in": "不属于集合", "regex": "正则匹配",
     "startswith": "前缀", "endswith": "后缀", "len_eq": "长度等于", "len_ge": "长度不小于",
     "is_null": "为 null", "not_null": "非 null", "exists": "路径存在", "not_exists": "路径不存在",
+    "between": "数值闭区间 [下限, 上限]（两端点均算通过）",
     "type": "类型名（int/str/list/dict/none...）", "schema": "JSON Schema 契约校验",
 }
 
