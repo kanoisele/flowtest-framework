@@ -24,6 +24,10 @@ cases:
       - check: $.data.items
         op: len_ge
         expect: 1
+      - check: $.data.items[0].price
+        op: between
+        expect: [1, 1000]
+        message: 图书价格必须落在合理区间（闭区间，含两端点）
       - check: $.data.page
         op: eq
         expect: 1

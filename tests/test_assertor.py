@@ -30,6 +30,13 @@ def response(body, status=200):
         ("len_eq", [1, 2], 2, True), ("len_ge", [1, 2, 3], 2, True),
         ("type", 5, "int", True), ("type", [1], "list", True),
         ("not_null", "x", None, True),
+        # between 是闭区间：两端点都算通过，越界才失败
+        ("between", 5, [1, 10], True),
+        ("between", 1, [1, 10], True),
+        ("between", 10, [1, 10], True),
+        ("between", 0, [1, 10], False),
+        ("between", 11, [1, 10], False),
+        ("between", 2.5, [2, 3], True),
     ],
 )
 def test_operators(op, actual, expect, expected):

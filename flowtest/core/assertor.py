@@ -237,3 +237,24 @@ def _type(actual, expect, op):
     name = "none" if actual is None else type(actual).__name__
     hit = name.lower() == str(expect).lower()
     return (True, f"类型为 {name}") if hit else _bad(name, expect, op)
+
+
+@Assertor.register("between")
+def _between(actual, expect, op):
+    """闭区间数值断言：low <= actual <= high，边界值算通过。
+
+    用一条算子代替 ``ge`` + ``le`` 的组合，报错时能直接说出区间，
+    而不是让读报告的人自己拼两条断言。
+    """
+    if not isinstance(expect, (list, tuple)) or len(expect) != 2:
+        return False, f"between 需要 expect 为 [下限, 上限]，实际 {expect!r}"
+    low, high = expect
+    try:
+        a, lo, hi = _number(actual), _number(low), _number(high)
+    except (TypeError, ValueError):
+        return False, f"between 需要数值，实际 {actual!r}"
+    if lo > hi:
+        return False, f"区间非法：[{low}, {high}] 下限大于上限"
+    if lo <= a <= hi:
+        return True, f"{actual!r} 落在闭区间 [{low}, {high}] 内"
+    return _bad(actual, expect, op, f"闭区间 [{low}, {high}]")
